@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Cpu, Trash2, Wand2, Thermometer, Waves, Locate, User, Dog } from 'lucide-react';
+import { Cpu, Trash2, Wand2, Thermometer, Waves, Locate, User, Dog, HeartPulse, AirVent } from 'lucide-react';
 import { runSensorAnalysis } from '@/app/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '../ui/skeleton';
@@ -152,9 +152,10 @@ export function SensorFusionTool({
                                 {currentResult.safetyStatus && <p>Status: <span className={cn("font-bold capitalize", statusColors[currentResult.safetyStatus])}>{currentResult.safetyStatus}</span></p>}
                             </div>
                             
-                            {isPresent && (currentResult.temperature || currentResult.heartRate) && <div className="border-t pt-2 mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                            {isPresent && (currentResult.temperature || currentResult.heartRate || currentResult.oxygenLevel) && <div className="border-t pt-2 mt-2 flex flex-wrap gap-x-4 gap-y-1">
                                 {currentResult.temperature && <p className="flex items-center gap-1"><Thermometer className="h-4 w-4" /> Temp: <span className="font-bold">{currentResult.temperature.toFixed(1)}°C</span></p>}
-                                {currentResult.heartRate && <p className="flex items-center gap-1"><i-lucide-heart-pulse class="h-4 w-4" /> HR: <span className="font-bold">{currentResult.heartRate.toFixed(0)} bpm</span></p>}
+                                {currentResult.heartRate && <p className="flex items-center gap-1"><HeartPulse class="h-4 w-4" /> HR: <span className="font-bold">{currentResult.heartRate.toFixed(0)} bpm</span></p>}
+                                {currentResult.oxygenLevel && <p className="flex items-center gap-1"><AirVent class="h-4 w-4" /> SpO2: <span className="font-bold">{currentResult.oxygenLevel.toFixed(0)}%</span></p>}
                             </div>}
 
                             <p className="pt-2 text-muted-foreground italic">&quot;{currentResult.reasoning}&quot;</p>

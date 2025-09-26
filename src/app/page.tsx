@@ -69,6 +69,7 @@ export default function DashboardPage() {
         type: result.presenceType,
         temperature: result.temperature,
         heartRate: result.heartRate,
+        oxygenLevel: result.oxygenLevel,
         safetyStatus: result.safetyStatus,
       };
       setConfirmedTargets(prev => [...prev, newTarget]);

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { Target, Waves, Thermometer, Locate, Dog, HeartPulse } from 'lucide-react';
+import { Target, Waves, Thermometer, Locate, Dog, HeartPulse, AirVent } from 'lucide-react';
 import type { AnalyzeSensorDataOutput } from '@/ai/schemas/confirm-human-presence-schemas';
 
 export type SensorReading = {
@@ -24,6 +24,7 @@ export type ConfirmedTarget = {
   type: 'human' | 'animal';
   temperature?: number;
   heartRate?: number;
+  oxygenLevel?: number;
   safetyStatus?: AnalyzeSensorDataOutput['safetyStatus'];
 };
 
@@ -134,6 +135,7 @@ export function MainMap({ sensorReadings, confirmedTargets, onMapClick, activeSe
                 <div className="flex gap-2 items-center">
                   {target.temperature && <p className="flex items-center gap-1"><Thermometer className="h-4 w-4" />{target.temperature.toFixed(1)}°C</p>}
                   {target.heartRate && <p className="flex items-center gap-1"><HeartPulse className="h-4 w-4" />{target.heartRate.toFixed(0)} bpm</p>}
+                  {target.oxygenLevel && <p className="flex items-center gap-1"><AirVent className="h-4 w-4" />{target.oxygenLevel.toFixed(0)}%</p>}
                 </div>
               </TooltipContent>
             </Tooltip>

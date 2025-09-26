@@ -64,6 +64,7 @@ export const AnalyzeSensorDataOutputSchema = z.object({
   reasoning: z.string().describe('Explanation of the AI reasoning process.'),
   temperature: z.number().optional().describe('Estimated body temperature of the target in Celsius.'),
   heartRate: z.number().optional().describe('Estimated heart rate of the target in beats per minute.'),
+  oxygenLevel: z.number().optional().describe('Estimated blood oxygen saturation level (SpO2) of the target in percentage.'),
   safetyStatus: z.enum(['stable', 'unstable', 'critical', 'unknown']).describe('Estimated safety status of the target.'),
 });
 export type AnalyzeSensorDataOutput = z.infer<

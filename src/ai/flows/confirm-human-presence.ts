@@ -48,13 +48,14 @@ const analyzeSensorDataPrompt = ai.definePrompt({
       *   If presence is confirmed, estimate the target's vital signs.
       *   **Temperature:** Correlate with the thermal sensor reading. A lower temperature might indicate hypothermia.
       *   **Heart Rate:** Infer from the strength and frequency of micro-motion signals if possible. A weak or erratic signal could suggest distress. A normal human resting heart rate is 60-100 bpm.
+      *   **Oxygen Level:** Infer based on depth and motion signals. Deep burial and weak motion might suggest lower oxygen saturation (SpO2). A normal level is 95-100%.
       *   **Safety Status:** Based on all available data (depth, vitals, sensor signal strength), classify the target's condition as 'stable', 'unstable', 'critical', or 'unknown'. A deep burial, low temperature, and weak motion signal would suggest a 'critical' status.
 
   5.  **Output:**
       *   Set 'presenceType' to 'human', 'animal', or 'none'.
       *   Provide a confidenceScore (0-1) based on the number of matching sensors and the strength of their signals. Motion detection is the strongest indicator.
       *   If presence is confirmed, provide estimatedDepth and surfaceCoordinates for excavation.
-      *   If presence is confirmed, provide estimated 'temperature', 'heartRate', and 'safetyStatus'.
+      *   If presence is confirmed, provide estimated 'temperature', 'heartRate', 'oxygenLevel' and 'safetyStatus'.
       *   Include a reasoning explaining your decision-making process, including why you chose human, animal, or none, and how you determined the safety status.
 
   Here's the sensor data:
