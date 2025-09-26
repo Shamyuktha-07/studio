@@ -6,8 +6,9 @@ import { Header } from '@/components/layout/header';
 import { MainMap, SensorReading, ConfirmedTarget } from '@/components/dashboard/main-map';
 import { ControlPanel } from '@/components/dashboard/control-panel';
 import { SensorFusionTool } from '@/components/dashboard/sensor-fusion-tool';
+import { NavigationControls } from '@/components/dashboard/navigation-controls';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Rocket } from 'lucide-react';
+import { Bot, Rocket } from 'lucide-react';
 import type { AnalyzeSensorDataOutput } from '@/ai/schemas/confirm-human-presence-schemas';
 import { useIdGenerator } from '@/hooks/use-unique-id';
 import { runSensorAnalysis } from './actions';
@@ -131,7 +132,7 @@ export default function DashboardPage() {
           </div>
         </SidebarHeader>
         <SidebarContent>
-          <Accordion type="multiple" defaultValue={['controls', 'confirmation']} className="w-full">
+          <Accordion type="multiple" defaultValue={['controls', 'confirmation', 'navigation']} className="w-full">
             <AccordionItem value="controls" className="border-b-0">
               <AccordionTrigger className="px-4 py-3 hover:no-underline text-base font-medium">Controls & Status</AccordionTrigger>
               <AccordionContent>
@@ -140,6 +141,12 @@ export default function DashboardPage() {
                   onStartScanning={handleStartScanning}
                   isScanning={isScanning || isLidarScanning}
                 />
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="navigation">
+              <AccordionTrigger className="px-4 py-3 hover:no-underline text-base font-medium">Navigation</AccordionTrigger>
+              <AccordionContent>
+                  <NavigationControls />
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="confirmation" className="border-b-0">
