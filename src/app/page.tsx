@@ -9,6 +9,7 @@ import { SensorFusionTool, SensorType } from '@/components/dashboard/sensor-fusi
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Rocket } from 'lucide-react';
 import type { AnalyzeSensorDataOutput } from '@/ai/schemas/confirm-human-presence-schemas';
+import { useIdGenerator } from '@/hooks/use-unique-id';
 
 type SensorData = {
   thermalHotspot?: { x: number; y: number; temperature: number };
@@ -20,6 +21,7 @@ export default function DashboardPage() {
   const [sensorReadings, setSensorReadings] = useState<SensorReading[]>([]);
   const [confirmedTargets, setConfirmedTargets] = useState<ConfirmedTarget[]>([]);
   const [activeSensorToAdd, setActiveSensorToAdd] = useState<SensorType | null>(null);
+  const generateId = useIdGenerator();
 
   const getSensorDataForAI = (): SensorData => {
     const data: SensorData = {};
@@ -41,7 +43,7 @@ export default function DashboardPage() {
     setSensorReadings(prev => {
       // For simplicity, allow only one of each sensor type to be placed at a time.
       const filtered = prev.filter(r => r.type !== activeSensorToAdd);
-      return [...filtered, { id: `${activeSensorToAdd}-${Date.now()}`, type: activeSensorToAdd, x, y }];
+      return [...filtered, { id: generateId(), type: activeSensorToAdd, x, y }];
     });
     setActiveSensorToAdd(null);
   };
@@ -53,7 +55,7 @@ export default function DashboardPage() {
   const handleAnalysisComplete = (result: AnalyzeSensorDataOutput) => {
     if (result.presenceType !== 'none' && result.surfaceCoordinates && result.estimatedDepth) {
       const newTarget: ConfirmedTarget = {
-        id: `target-${Date.now()}`,
+        id: generateId(),
         x: result.surfaceCoordinates.x,
         y: result.surfaceCoordinates.y,
         depth: result.estimatedDepth,
