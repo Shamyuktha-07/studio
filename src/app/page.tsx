@@ -123,7 +123,7 @@ export default function DashboardPage() {
           </div>
         </SidebarHeader>
         <SidebarContent>
-          <Accordion type="multiple" defaultValue={['controls', 'confirmation', 'navigation']} className="w-full">
+          <Accordion type="multiple" defaultValue={['controls', 'navigation', 'confirmation']} className="w-full">
             <AccordionItem value="controls" className="border-b-0">
               <AccordionTrigger className="px-4 py-3 hover:no-underline text-base font-medium">Controls & Status</AccordionTrigger>
               <AccordionContent>
