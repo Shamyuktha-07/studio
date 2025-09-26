@@ -1,16 +1,15 @@
 'use client';
 
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
-import { Line, LineChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from 'recharts';
+import { Line, LineChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { Zap } from 'lucide-react';
 
 const VITAL_RANGES = {
@@ -71,44 +70,9 @@ const statusText: Record<Status, string> = {
 
 export default function HomePage() {
   const { toast } = useToast();
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isMonitoring, setIsMonitoring] = useState(false);
   const [vitals, setVitals] = useState<Vitals>({ heartRate: 88, spo2: 98, temperature: 36.8 });
   const [hrHistory, setHrHistory] = useState<{ time: number; hr: number }[]>([]);
-
-  useEffect(() => {
-    const getCameraPermission = async () => {
-      if (typeof window !== 'undefined' && navigator.mediaDevices) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-          setHasCameraPermission(true);
-          if (videoRef.current) {
-            videoRef.current.srcObject = stream;
-          }
-        } catch (error) {
-          console.error('Error accessing camera:', error);
-          setHasCameraPermission(false);
-          toast({
-            variant: 'destructive',
-            title: 'Camera Access Denied',
-            description: 'Please enable camera permissions in your browser settings to use this feature.',
-          });
-        }
-      } else {
-        setHasCameraPermission(false);
-      }
-    };
-
-    getCameraPermission();
-    
-    return () => {
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-        }
-    }
-  }, [toast]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -145,14 +109,6 @@ export default function HomePage() {
 
 
   const handleMonitorClick = () => {
-    if(hasCameraPermission === false) {
-        toast({
-            variant: 'destructive',
-            title: 'Cannot Start Monitoring',
-            description: 'Camera permission is required to start monitoring a target.',
-        });
-        return;
-    }
     setIsMonitoring(prev => !prev);
   };
   
@@ -187,18 +143,8 @@ export default function HomePage() {
               <CardTitle>Remote Camera Feed</CardTitle>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col items-center justify-center p-2 relative">
-                <div className="w-full aspect-video bg-black rounded-md relative overflow-hidden">
-                    <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                    {hasCameraPermission === false && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/80">
-                            <Alert variant="destructive" className="w-3/4">
-                                <AlertTitle>Camera Access Required</AlertTitle>
-                                <AlertDescription>
-                                    Please allow camera access to use this feature.
-                                </AlertDescription>
-                            </Alert>
-                        </div>
-                    )}
+                <div className="w-full aspect-video bg-black rounded-md relative overflow-hidden flex items-center justify-center">
+                    <p className="text-gray-500">Remote Camera Feed Offline</p>
                     {isMonitoring && (
                          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 border-4 border-red-500 rounded-lg animate-pulse" 
                               style={{boxShadow: '0 0 20px 5px rgba(255, 0, 0, 0.5)'}}>
