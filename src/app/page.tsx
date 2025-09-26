@@ -27,6 +27,7 @@ export default function DashboardPage() {
   const [isLidarScanning, setIsLidarScanning] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<AnalyzeSensorDataOutput | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const [initialLoad, setInitialLoad] = useState(true);
 
   const generateId = useIdGenerator();
 
@@ -39,6 +40,8 @@ export default function DashboardPage() {
   const handleAnalysisComplete = (result: AnalyzeSensorDataOutput) => {
     setAnalysisResult(result);
     setIsLidarScanning(false);
+    setIsScanning(false);
+
     if (result.presenceType !== 'none' && result.surfaceCoordinates && result.estimatedDepth) {
       const newTarget: ConfirmedTarget = {
         id: generateId(),
@@ -54,6 +57,9 @@ export default function DashboardPage() {
       };
       setConfirmedTargets(prev => [...prev, newTarget]);
     }
+
+    // Clear sensor readings after analysis is done
+    setTimeout(() => setSensorReadings([]), 3000);
   };
   
   const runAnalysis = async (readings: SensorReading[]) => {
@@ -79,10 +85,8 @@ export default function DashboardPage() {
     } else {
       setAnalysisError(response.error);
       setIsLidarScanning(false);
+      setIsScanning(false);
     }
-    setIsScanning(false);
-    // Clear sensor readings after analysis is done
-    setTimeout(() => setSensorReadings([]), 3000);
   };
 
   const handleStartScanning = () => {
@@ -107,11 +111,17 @@ export default function DashboardPage() {
     return () => clearTimeout(timer);
   };
   
-  // Run simulation on initial load
+  // Run simulation on initial load after a delay to avoid hydration issues
   useEffect(() => {
-    handleStartScanning();
+    if (initialLoad) {
+      const timer = setTimeout(() => {
+        handleStartScanning();
+        setInitialLoad(false);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [initialLoad]);
 
   return (
     <SidebarProvider>
