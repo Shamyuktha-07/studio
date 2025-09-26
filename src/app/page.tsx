@@ -258,7 +258,7 @@ export default function HomePage() {
                 </CardHeader>
                 <CardContent>
                     <div className="h-40">
-                         <ResponsiveContainer width="100%" height="100%">
+                         <ChartContainer config={chartConfig} className="w-full h-full">
                             <LineChart data={formattedHrHistory}>
                                 <CartesianGrid strokeDasharray="3 3" />
                                 <XAxis dataKey="time" tick={{ fontSize: 12 }} />
@@ -267,9 +267,9 @@ export default function HomePage() {
                                     content={<ChartTooltipContent />}
                                     cursor={false}
                                 />
-                                <Line type="monotone" dataKey="hr" strokeWidth={2} stroke="hsl(var(--primary))" dot={false} />
+                                <Line type="monotone" dataKey="hr" strokeWidth={2} stroke="var(--color-hr)" dot={false} />
                             </LineChart>
-                        </ResponsiveContainer>
+                        </ChartContainer>
                     </div>
                 </CardContent>
             </Card>
