@@ -3,12 +3,12 @@
 import { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarInset } from '@/components/ui/sidebar';
 import { Header } from '@/components/layout/header';
-import { MainMap, SensorReading, ConfirmedTarget } from '@/components/dashboard/main-map';
+import { MainMap, SensorReading, ConfirmedTarget, DronePosition } from '@/components/dashboard/main-map';
 import { ControlPanel } from '@/components/dashboard/control-panel';
 import { SensorFusionTool } from '@/components/dashboard/sensor-fusion-tool';
 import { NavigationControls } from '@/components/dashboard/navigation-controls';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Bot, Rocket } from 'lucide-react';
+import { Rocket } from 'lucide-react';
 import type { AnalyzeSensorDataOutput } from '@/ai/schemas/confirm-human-presence-schemas';
 import { useIdGenerator } from '@/hooks/use-unique-id';
 import { runSensorAnalysis } from './actions';
@@ -22,25 +22,13 @@ type SensorData = {
 export default function DashboardPage() {
   const [sensorReadings, setSensorReadings] = useState<SensorReading[]>([]);
   const [confirmedTargets, setConfirmedTargets] = useState<ConfirmedTarget[]>([]);
+  const [dronePosition, setDronePosition] = useState<DronePosition>({ x: 50, y: 50, heading: 0 });
   const [isScanning, setIsScanning] = useState(false);
   const [isLidarScanning, setIsLidarScanning] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<AnalyzeSensorDataOutput | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
 
   const generateId = useIdGenerator();
-
-  const getSensorDataForAI = (): SensorData => {
-    const data: SensorData = {};
-    const thermal = sensorReadings.find(r => r.type === 'thermal');
-    const gpr = sensorReadings.find(r => r.type === 'gpr');
-    const motion = sensorReadings.find(r => r.type === 'motion');
-
-    if (thermal) data.thermalHotspot = { x: thermal.x, y: thermal.y, temperature: 36.5 };
-    if (gpr) data.gprAnomaly = { x: gpr.x, y: gpr.y, depth: 3.1 };
-    if (motion) data.motionDetection = { x: motion.x, y: motion.y, strength: 0.9 };
-    
-    return data;
-  };
 
   const handleClearSensorData = () => {
     setSensorReadings([]);
@@ -68,6 +56,35 @@ export default function DashboardPage() {
     }
   };
   
+  const runAnalysis = async (readings: SensorReading[]) => {
+    const data: SensorData = {};
+    const thermal = readings.find(r => r.type === 'thermal');
+    const gpr = readings.find(r => r.type === 'gpr');
+    const motion = readings.find(r => r.type === 'motion');
+
+    if (thermal) data.thermalHotspot = { x: thermal.x, y: thermal.y, temperature: 36.5 };
+    if (gpr) data.gprAnomaly = { x: gpr.x, y: gpr.y, depth: 3.1 };
+    if (motion) data.motionDetection = { x: motion.x, y: motion.y, strength: 0.9 };
+
+    if (Object.keys(data).length === 0) {
+      setIsScanning(false);
+      setIsLidarScanning(false);
+      return;
+    }
+
+    const response = await runSensorAnalysis({ ...data, dielectricPermittivity: 5 });
+    
+    if (response.success) {
+      handleAnalysisComplete(response.data);
+    } else {
+      setAnalysisError(response.error);
+      setIsLidarScanning(false);
+    }
+    setIsScanning(false);
+    // Clear sensor readings after analysis is done
+    setTimeout(() => setSensorReadings([]), 3000);
+  };
+
   const handleStartScanning = () => {
     setIsScanning(true);
     setIsLidarScanning(true);
@@ -84,43 +101,17 @@ export default function DashboardPage() {
       { id: generateId(), type: 'motion', x: targetX, y: targetY },
     ];
     setSensorReadings(simulatedReadings);
+
+    // Add a delay to let the user see the lidar scan
+    const timer = setTimeout(() => runAnalysis(simulatedReadings), 2000);
+    return () => clearTimeout(timer);
   };
   
   // Run simulation on initial load
   useEffect(() => {
     handleStartScanning();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-
-  // Effect to run analysis when sensor readings are updated by scanning
-  useEffect(() => {
-    if (isScanning && sensorReadings.length > 0) {
-      const analyze = async () => {
-        const sensorData = getSensorDataForAI();
-        if (Object.keys(sensorData).length === 0) {
-          setIsScanning(false);
-          setIsLidarScanning(false);
-          return;
-        }
-
-        const response = await runSensorAnalysis({ ...sensorData, dielectricPermittivity: 5 });
-        
-        if (response.success) {
-          handleAnalysisComplete(response.data);
-        } else {
-          setAnalysisError(response.error);
-          setIsLidarScanning(false);
-        }
-        setIsScanning(false);
-        // Clear sensor readings after analysis is done
-        setTimeout(() => setSensorReadings([]), 3000);
-      };
-      // Add a delay to let the user see the lidar scan
-      const timer = setTimeout(analyze, 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [isScanning, sensorReadings]);
-
 
   return (
     <SidebarProvider>
@@ -146,7 +137,7 @@ export default function DashboardPage() {
             <AccordionItem value="navigation">
               <AccordionTrigger className="px-4 py-3 hover:no-underline text-base font-medium">Navigation</AccordionTrigger>
               <AccordionContent>
-                  <NavigationControls />
+                  <NavigationControls onPositionChange={setDronePosition} />
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="confirmation" className="border-b-0">
@@ -168,6 +159,7 @@ export default function DashboardPage() {
           <MainMap
             sensorReadings={sensorReadings}
             confirmedTargets={confirmedTargets}
+            dronePosition={dronePosition}
             isLidarScanning={isLidarScanning}
           />
         </main>

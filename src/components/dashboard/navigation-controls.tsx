@@ -1,13 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Gauge, Rabbit, LocateFixed } from 'lucide-react';
 import { JoystickControls } from './joystick-controls';
+import type { DronePosition } from './main-map';
 
-export function NavigationControls() {
+type NavigationControlsProps = {
+  onPositionChange: (position: DronePosition) => void;
+};
+
+export function NavigationControls({ onPositionChange }: NavigationControlsProps) {
   const [altitude, setAltitude] = useState(50);
   const [speed, setSpeed] = useState(25);
 

@@ -7,12 +7,19 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn } from '@/lib/utils';
 import { Target, Waves, Thermometer, Locate, Dog, HeartPulse, AirVent } from 'lucide-react';
 import type { AnalyzeSensorDataOutput } from '@/ai/schemas/confirm-human-presence-schemas';
+import { Drone } from './drone';
 
 export type SensorReading = {
   id: string;
   type: 'thermal' | 'gpr' | 'motion';
   x: number; // percentage
   y: number; // percentage
+};
+
+export type DronePosition = {
+  x: number; // percentage
+  y: number; // percentage
+  heading: number; // degrees
 };
 
 export type ConfirmedTarget = {
@@ -31,6 +38,7 @@ export type ConfirmedTarget = {
 type MainMapProps = {
   sensorReadings: SensorReading[];
   confirmedTargets: ConfirmedTarget[];
+  dronePosition: DronePosition;
   isLidarScanning: boolean;
 };
 
@@ -58,7 +66,7 @@ const statusColors = {
   unknown: 'text-muted-foreground',
 };
 
-export function MainMap({ sensorReadings, confirmedTargets, isLidarScanning }: MainMapProps) {
+export function MainMap({ sensorReadings, confirmedTargets, dronePosition, isLidarScanning }: MainMapProps) {
   const mapImage = PlaceHolderImages.find((img) => img.id === 'map-background');
 
   return (
@@ -76,6 +84,8 @@ export function MainMap({ sensorReadings, confirmedTargets, isLidarScanning }: M
             priority
           />
         )}
+        
+        <Drone position={dronePosition} />
         
         {isLidarScanning && (
           <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
