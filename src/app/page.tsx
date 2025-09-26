@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarInset } from '@/components/ui/sidebar';
 import { Header } from '@/components/layout/header';
 import { MainMap, SensorReading, ConfirmedTarget } from '@/components/dashboard/main-map';
@@ -10,6 +10,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Rocket } from 'lucide-react';
 import type { AnalyzeSensorDataOutput } from '@/ai/schemas/confirm-human-presence-schemas';
 import { useIdGenerator } from '@/hooks/use-unique-id';
+import { runSensorAnalysis } from './actions';
 
 type SensorData = {
   thermalHotspot?: { x: number; y: number; temperature: number };
@@ -21,6 +22,10 @@ export default function DashboardPage() {
   const [sensorReadings, setSensorReadings] = useState<SensorReading[]>([]);
   const [confirmedTargets, setConfirmedTargets] = useState<ConfirmedTarget[]>([]);
   const [activeSensorToAdd, setActiveSensorToAdd] = useState<SensorType | null>(null);
+  const [isScanning, setIsScanning] = useState(false);
+  const [analysisResult, setAnalysisResult] = useState<AnalyzeSensorDataOutput | null>(null);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
+
   const generateId = useIdGenerator();
 
   const getSensorDataForAI = (): SensorData => {
@@ -29,10 +34,9 @@ export default function DashboardPage() {
     const gpr = sensorReadings.find(r => r.type === 'gpr');
     const motion = sensorReadings.find(r => r.type === 'motion');
 
-    // Use percentage-based coordinates and mock sensor values for AI analysis
-    if (thermal) data.thermalHotspot = { x: thermal.x, y: thermal.y, temperature: 35 };
-    if (gpr) data.gprAnomaly = { x: gpr.x, y: gpr.y, depth: 2.5 };
-    if (motion) data.motionDetection = { x: motion.x, y: motion.y, strength: 0.8 };
+    if (thermal) data.thermalHotspot = { x: thermal.x, y: thermal.y, temperature: 36.5 };
+    if (gpr) data.gprAnomaly = { x: gpr.x, y: gpr.y, depth: 3.1 };
+    if (motion) data.motionDetection = { x: motion.x, y: motion.y, strength: 0.9 };
     
     return data;
   };
@@ -41,7 +45,6 @@ export default function DashboardPage() {
     if (!activeSensorToAdd) return;
 
     setSensorReadings(prev => {
-      // For simplicity, allow only one of each sensor type to be placed at a time.
       const filtered = prev.filter(r => r.type !== activeSensorToAdd);
       return [...filtered, { id: generateId(), type: activeSensorToAdd, x, y }];
     });
@@ -50,9 +53,12 @@ export default function DashboardPage() {
 
   const handleClearSensorData = () => {
     setSensorReadings([]);
+    setAnalysisResult(null);
+    setAnalysisError(null);
   }
 
   const handleAnalysisComplete = (result: AnalyzeSensorDataOutput) => {
+    setAnalysisResult(result);
     if (result.presenceType !== 'none' && result.surfaceCoordinates && result.estimatedDepth) {
       const newTarget: ConfirmedTarget = {
         id: generateId(),
@@ -69,6 +75,42 @@ export default function DashboardPage() {
       handleClearSensorData();
     }
   };
+  
+  const handleStartScanning = () => {
+    setIsScanning(true);
+    handleClearSensorData();
+    setConfirmedTargets([]); // Clear previous targets
+
+    // Simulate placing sensors to find a human
+    const targetX = 55;
+    const targetY = 60;
+
+    const simulatedReadings: SensorReading[] = [
+      { id: generateId(), type: 'thermal', x: targetX, y: targetY },
+      { id: generateId(), type: 'gpr', x: targetX, y: targetY },
+      { id: generateId(), type: 'motion', x: targetX, y: targetY },
+    ];
+    setSensorReadings(simulatedReadings);
+  };
+
+  // Effect to run analysis when sensor readings are updated by scanning
+  useEffect(() => {
+    if (isScanning && sensorReadings.length === 3) {
+      const analyze = async () => {
+        const sensorData = getSensorDataForAI();
+        const response = await runSensorAnalysis({ ...sensorData, dielectricPermittivity: 5 });
+        
+        if (response.success) {
+          handleAnalysisComplete(response.data);
+        } else {
+          setAnalysisError(response.error);
+        }
+        setIsScanning(false);
+      };
+      analyze();
+    }
+  }, [sensorReadings, isScanning]);
+
 
   return (
     <SidebarProvider>
@@ -84,7 +126,11 @@ export default function DashboardPage() {
             <AccordionItem value="controls" className="border-b-0">
               <AccordionTrigger className="px-4 py-3 hover:no-underline text-base font-medium">Controls & Status</AccordionTrigger>
               <AccordionContent>
-                <ControlPanel isTargetAcquired={confirmedTargets.length > 0} />
+                <ControlPanel 
+                  isTargetAcquired={confirmedTargets.length > 0}
+                  onStartScanning={handleStartScanning}
+                  isScanning={isScanning}
+                />
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="confirmation" className="border-b-0">
@@ -96,6 +142,9 @@ export default function DashboardPage() {
                   onAnalysisComplete={handleAnalysisComplete}
                   sensorData={getSensorDataForAI()}
                   clearSensorData={handleClearSensorData}
+                  analysisResult={analysisResult}
+                  analysisError={analysisError}
+                  isAnalyzing={isScanning}
                 />
               </AccordionContent>
             </AccordionItem>

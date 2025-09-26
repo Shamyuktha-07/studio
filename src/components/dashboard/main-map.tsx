@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { Target, Waves, Thermometer, Locate, Dog, HeartPulse, Gauge } from 'lucide-react';
+import { Target, Waves, Thermometer, Locate, Dog, HeartPulse } from 'lucide-react';
 import type { AnalyzeSensorDataOutput } from '@/ai/schemas/confirm-human-presence-schemas';
 
 export type SensorReading = {
@@ -130,7 +130,7 @@ export function MainMap({ sensorReadings, confirmedTargets, onMapClick, activeSe
                 <p>Est. Depth: {target.depth.toFixed(2)}m</p>
                 <p>Confidence: {(target.confidence * 100).toFixed(0)}%</p>
                 <div className="border-t my-1 border-white/20"></div>
-                {target.safetyStatus && <p className={cn(target.type === 'human' ? '' : statusColors[target.safetyStatus])}>Status: <span className="font-bold capitalize">{target.safetyStatus}</span></p>}
+                {target.safetyStatus && <p>Status: <span className={cn("font-bold capitalize", target.type === 'animal' ? statusColors[target.safetyStatus] : '')}>{target.safetyStatus}</span></p>}
                 <div className="flex gap-2 items-center">
                   {target.temperature && <p className="flex items-center gap-1"><Thermometer className="h-4 w-4" />{target.temperature.toFixed(1)}°C</p>}
                   {target.heartRate && <p className="flex items-center gap-1"><HeartPulse className="h-4 w-4" />{target.heartRate.toFixed(0)} bpm</p>}

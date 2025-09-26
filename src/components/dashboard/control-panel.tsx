@@ -4,21 +4,31 @@ import { useState } from 'react';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Rocket, Orbit, Wifi, Waves, Thermometer, Locate } from 'lucide-react';
+import { Rocket, Orbit, Wifi, Waves, Thermometer, Locate, Search } from 'lucide-react';
 import { Separator } from '../ui/separator';
 
 type ControlPanelProps = {
   isTargetAcquired: boolean;
+  onStartScanning: () => void;
+  isScanning: boolean;
 };
 
-export function ControlPanel({ isTargetAcquired }: ControlPanelProps) {
+export function ControlPanel({ isTargetAcquired, onStartScanning, isScanning }: ControlPanelProps) {
   const [gprMode, setGprMode] = useState(false);
   const [isOrbiting, setIsOrbiting] = useState(false);
 
   return (
     <div className="flex flex-col gap-4 p-2 text-sm">
-      <h3 className="font-semibold text-base flex items-center gap-2 px-2"><Rocket className="h-5 w-5"/>Flight Controls</h3>
+      <h3 className="font-semibold text-base flex items-center gap-2 px-2"><Rocket className="h-5 w-5"/>Flight & Scan</h3>
       <div className="grid gap-4 px-2">
+        <Button
+          size="sm"
+          onClick={onStartScanning}
+          disabled={isScanning}
+        >
+          <Search className="mr-2 h-4 w-4" />
+          {isScanning ? 'Scanning...' : 'Start Scanning'}
+        </Button>
         <div className="flex items-center justify-between">
           <Label htmlFor="gpr-mode" className="flex flex-col gap-1">
             <span>GPR Mode</span>
