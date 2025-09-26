@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "map-background",
+      "description": "A satellite view of a landslide area in a mountainous region.",
+      "imageUrl": "https://images.unsplash.com/photo-1693038425259-cf5263c7d094?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c2F0ZWxsaXRlJTIwbGFuZHNsaWRlfGVufDB8fHx8MTc1ODg3MDI2Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "satellite landslide"
+    }
+  ]
 }

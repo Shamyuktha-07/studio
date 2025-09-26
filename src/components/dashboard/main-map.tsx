@@ -1,0 +1,128 @@
+'use client';
+
+import React from 'react';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
+import { Target, Waves, Thermometer, Locate } from 'lucide-react';
+
+export type SensorReading = {
+  id: string;
+  type: 'thermal' | 'gpr' | 'motion';
+  x: number; // percentage
+  y: number; // percentage
+};
+
+export type ConfirmedTarget = {
+  id: string;
+  x: number; // percentage
+  y: number; // percentage
+  depth: number;
+  confidence: number;
+};
+
+type MainMapProps = {
+  sensorReadings: SensorReading[];
+  confirmedTargets: ConfirmedTarget[];
+  onMapClick: (x: number, y: number) => void;
+  activeSensorToAdd: 'thermal' | 'gpr' | 'motion' | null;
+};
+
+const sensorIcons = {
+  thermal: <Thermometer className="h-4 w-4 text-white" />,
+  gpr: <Waves className="h-4 w-4 text-white" />,
+  motion: <Locate className="h-4 w-4 text-white" />,
+};
+
+const sensorColors = {
+  thermal: 'bg-orange-500', // Highly visible for heat
+  gpr: 'bg-cyan-500', // Common for scientific visualization
+  motion: 'bg-purple-500', // Differentiates from others
+};
+
+export function MainMap({ sensorReadings, confirmedTargets, onMapClick, activeSensorToAdd }: MainMapProps) {
+  const mapImage = PlaceHolderImages.find((img) => img.id === 'map-background');
+
+  const handleMapClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!activeSensorToAdd) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    onMapClick(x, y);
+  };
+
+  return (
+    <TooltipProvider>
+      <div 
+        className="relative h-full w-full overflow-hidden rounded-lg shadow-inner border bg-muted"
+        onClick={handleMapClick}
+        style={{ cursor: activeSensorToAdd ? 'crosshair' : 'default' }}
+      >
+        {mapImage && (
+          <Image
+            src={mapImage.imageUrl}
+            alt={mapImage.description}
+            data-ai-hint={mapImage.imageHint}
+            fill
+            className="object-cover opacity-80"
+            priority
+          />
+        )}
+        
+        {sensorReadings.map((reading) => (
+          <Tooltip key={reading.id}>
+            <TooltipTrigger asChild>
+              <div
+                className={cn(
+                  'absolute -translate-x-1/2 -translate-y-1/2 rounded-full w-6 h-6 flex items-center justify-center shadow-lg border-2 border-white/50',
+                  sensorColors[reading.type]
+                )}
+                style={{ left: `${reading.x}%`, top: `${reading.y}%` }}
+              >
+                {sensorIcons[reading.type]}
+              </div>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="capitalize">{reading.type} Reading Placed</p>
+            </TooltipContent>
+          </Tooltip>
+        ))}
+
+        {confirmedTargets.map((target) => (
+          <React.Fragment key={target.id}>
+            <div
+              className="absolute -translate-x-1/2 -translate-y-1/2 w-[5rem] h-[5rem] bg-destructive/20 rounded-full border-2 border-dashed border-destructive pointer-events-none"
+              style={{ left: `${target.x}%`, top: `${target.y}%` }}
+              aria-label="Excavation Safety Zone"
+            />
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div
+                  className="absolute -translate-x-1/2 -translate-y-1/2"
+                  style={{ left: `${target.x}%`, top: `${target.y}%` }}
+                >
+                  <Target className="h-8 w-8 text-accent drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)] animate-pulse" />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent className="bg-accent text-accent-foreground border-accent">
+                <p className="font-bold">CONFIRMED TARGET</p>
+                <p>Est. Depth: {target.depth.toFixed(2)}m</p>
+                <p>Confidence: {(target.confidence * 100).toFixed(0)}%</p>
+              </TooltipContent>
+            </Tooltip>
+          </React.Fragment>
+        ))}
+
+        {sensorReadings.filter(r => r.type === 'motion').map(reading => (
+          <div
+            key={`flash-${reading.id}`}
+            className="absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-purple-500/70 animate-ping pointer-events-none"
+            style={{ left: `${reading.x}%`, top: `${reading.y}%` }}
+          />
+        ))}
+
+      </div>
+    </TooltipProvider>
+  );
+}
