@@ -33,6 +33,7 @@ type MainMapProps = {
   confirmedTargets: ConfirmedTarget[];
   onMapClick: (x: number, y: number) => void;
   activeSensorToAdd: 'thermal' | 'gpr' | 'motion' | null;
+  isLidarScanning: boolean;
 };
 
 const sensorIcons = {
@@ -59,7 +60,7 @@ const statusColors = {
   unknown: 'text-muted-foreground',
 };
 
-export function MainMap({ sensorReadings, confirmedTargets, onMapClick, activeSensorToAdd }: MainMapProps) {
+export function MainMap({ sensorReadings, confirmedTargets, onMapClick, activeSensorToAdd, isLidarScanning }: MainMapProps) {
   const mapImage = PlaceHolderImages.find((img) => img.id === 'map-background');
 
   const handleMapClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -88,6 +89,12 @@ export function MainMap({ sensorReadings, confirmedTargets, onMapClick, activeSe
           />
         )}
         
+        {isLidarScanning && (
+          <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
+            <div className="absolute left-0 w-full h-1 bg-cyan-400/50 shadow-[0_0_10px_theme(colors.cyan.400),0_0_20px_theme(colors.cyan.300)] animate-lidar-sweep" />
+          </div>
+        )}
+
         {sensorReadings.map((reading) => (
           <Tooltip key={reading.id}>
             <TooltipTrigger asChild>

@@ -23,6 +23,7 @@ export default function DashboardPage() {
   const [confirmedTargets, setConfirmedTargets] = useState<ConfirmedTarget[]>([]);
   const [activeSensorToAdd, setActiveSensorToAdd] = useState<SensorType | null>(null);
   const [isScanning, setIsScanning] = useState(false);
+  const [isLidarScanning, setIsLidarScanning] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<AnalyzeSensorDataOutput | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
 
@@ -59,6 +60,7 @@ export default function DashboardPage() {
 
   const handleAnalysisComplete = (result: AnalyzeSensorDataOutput) => {
     setAnalysisResult(result);
+    setIsLidarScanning(false);
     if (result.presenceType !== 'none' && result.surfaceCoordinates && result.estimatedDepth) {
       const newTarget: ConfirmedTarget = {
         id: generateId(),
@@ -79,6 +81,7 @@ export default function DashboardPage() {
   
   const handleStartScanning = () => {
     setIsScanning(true);
+    setIsLidarScanning(true);
     handleClearSensorData();
     setConfirmedTargets([]); // Clear previous targets
 
@@ -105,10 +108,13 @@ export default function DashboardPage() {
           handleAnalysisComplete(response.data);
         } else {
           setAnalysisError(response.error);
+          setIsLidarScanning(false);
         }
         setIsScanning(false);
       };
-      analyze();
+      // Add a delay to let the user see the lidar scan
+      const timer = setTimeout(analyze, 2000);
+      return () => clearTimeout(timer);
     }
   }, [sensorReadings, isScanning]);
 
@@ -160,6 +166,7 @@ export default function DashboardPage() {
             confirmedTargets={confirmedTargets}
             onMapClick={handleMapClick}
             activeSensorToAdd={activeSensorToAdd}
+            isLidarScanning={isLidarScanning}
           />
         </main>
       </SidebarInset>
