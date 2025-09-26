@@ -8,7 +8,7 @@ import { ControlPanel } from '@/components/dashboard/control-panel';
 import { SensorFusionTool, SensorType } from '@/components/dashboard/sensor-fusion-tool';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Rocket } from 'lucide-react';
-import type { ConfirmHumanPresenceOutput } from '@/ai/flows/confirm-human-presence';
+import type { AnalyzeSensorDataOutput } from '@/ai/schemas/confirm-human-presence-schemas';
 
 type SensorData = {
   thermalHotspot?: { x: number; y: number; temperature: number };
@@ -50,14 +50,15 @@ export default function DashboardPage() {
     setSensorReadings([]);
   }
 
-  const handleAnalysisComplete = (result: ConfirmHumanPresenceOutput) => {
-    if (result.isHumanPresent && result.surfaceCoordinates && result.estimatedDepth) {
+  const handleAnalysisComplete = (result: AnalyzeSensorDataOutput) => {
+    if (result.presenceType !== 'none' && result.surfaceCoordinates && result.estimatedDepth) {
       const newTarget: ConfirmedTarget = {
         id: `target-${Date.now()}`,
         x: result.surfaceCoordinates.x,
         y: result.surfaceCoordinates.y,
         depth: result.estimatedDepth,
         confidence: result.confidenceScore,
+        type: result.presenceType,
       };
       setConfirmedTargets(prev => [...prev, newTarget]);
       handleClearSensorData();

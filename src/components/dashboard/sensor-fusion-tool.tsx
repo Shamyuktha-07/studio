@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Cpu, Trash2, Wand2, Thermometer, Waves, Locate } from 'lucide-react';
-import { runSignatureConfirmation } from '@/app/actions';
+import { Cpu, Trash2, Wand2, Thermometer, Waves, Locate, User, Dog } from 'lucide-react';
+import { runSensorAnalysis } from '@/app/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '../ui/skeleton';
 import { Slider } from '../ui/slider';
 import { Label } from '../ui/label';
+import type { AnalyzeSensorDataOutput } from '@/ai/schemas/confirm-human-presence-schemas';
 
 export type SensorType = 'thermal' | 'gpr' | 'motion';
 type SensorData = {
@@ -26,7 +27,7 @@ type SensorFusionToolProps = {
 
 export function SensorFusionTool({ activeSensor, setActiveSensor, onAnalysisComplete, sensorData, clearSensorData }: SensorFusionToolProps) {
     const [isLoading, setIsLoading] = useState(false);
-    const [result, setResult] = useState<any>(null);
+    const [result, setResult] = useState<AnalyzeSensorDataOutput | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [dielectric, setDielectric] = useState([5]);
 
@@ -35,10 +36,10 @@ export function SensorFusionTool({ activeSensor, setActiveSensor, onAnalysisComp
         setError(null);
         setResult(null);
 
-        const response = await runSignatureConfirmation({ ...sensorData, dielectricPermittivity: dielectric[0] });
+        const response = await runSensorAnalysis({ ...sensorData, dielectricPermittivity: dielectric[0] });
         if (response.success) {
             setResult(response.data);
-            if (response.data.isHumanPresent) {
+            if (response.data.presenceType !== 'none') {
                 onAnalysisComplete(response.data);
             }
         } else {
@@ -50,6 +51,10 @@ export function SensorFusionTool({ activeSensor, setActiveSensor, onAnalysisComp
     const hasData = Object.keys(sensorData).length > 0;
     const canAnalyze = sensorData.thermalHotspot || sensorData.gprAnomaly || sensorData.motionDetection;
     
+    const isHuman = result?.presenceType === 'human';
+    const isAnimal = result?.presenceType === 'animal';
+    const isPresent = isHuman || isAnimal;
+
     return (
         <div className="flex flex-col gap-4 p-2">
             <h3 className="font-semibold text-base flex items-center gap-2 px-2"><Cpu className="h-5 w-5"/>Sensor Input</h3>
@@ -97,9 +102,16 @@ export function SensorFusionTool({ activeSensor, setActiveSensor, onAnalysisComp
                 )}
                 {error && <Alert variant="destructive" className="mt-2"><AlertDescription>{error}</AlertDescription></Alert>}
                 {result && (
-                    <Alert variant={result.isHumanPresent ? "default" : "default"} className={result.isHumanPresent ? "border-accent bg-accent/10" : ""}>
-                        <AlertTitle className={result.isHumanPresent ? "text-accent" : ""}>{result.isHumanPresent ? "Human Presence Confirmed" : "No Human Presence Detected"}</AlertTitle>
+                    <Alert variant={"default"} className={isPresent ? (isHuman ? "border-accent bg-accent/10" : "border-yellow-400 bg-yellow-400/10") : ""}>
+                        <AlertTitle className={isPresent ? (isHuman ? "text-accent" : "text-yellow-500") : ""}>
+                            {
+                                isPresent
+                                ? <span className="flex items-center gap-2">{isHuman ? <User/> : <Dog/>} Presence Confirmed</span>
+                                : "No Presence Detected"
+                            }
+                        </AlertTitle>
                         <AlertDescription className="text-xs space-y-1">
+                            {isPresent && <p>Type: <span className="font-bold capitalize">{result.presenceType}</span></p>}
                             <p>Confidence: <span className="font-bold">{(result.confidenceScore * 100).toFixed(0)}%</span></p>
                             {result.estimatedDepth !== undefined && <p>Est. Depth: <span className="font-bold">{result.estimatedDepth.toFixed(2)}m</span></p>}
                             <p className="pt-2 text-muted-foreground italic">&quot;{result.reasoning}&quot;</p>

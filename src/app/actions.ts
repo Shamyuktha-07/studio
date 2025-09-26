@@ -1,13 +1,14 @@
 'use server';
 
-import { confirmHumanPresence, ConfirmHumanPresenceInput } from '@/ai/flows/confirm-human-presence';
+import { analyzeSensorData } from '@/ai/flows/confirm-human-presence';
+import type { AnalyzeSensorDataInput } from '@/ai/schemas/confirm-human-presence-schemas';
 
-export async function runSignatureConfirmation(input: ConfirmHumanPresenceInput) {
+export async function runSensorAnalysis(input: AnalyzeSensorDataInput) {
     try {
-        const result = await confirmHumanPresence(input);
+        const result = await analyzeSensorData(input);
         return { success: true, data: result };
     } catch (error) {
-        console.error('Error in signature confirmation flow:', error);
+        console.error('Error in sensor analysis flow:', error);
         return { success: false, error: 'Failed to analyze sensor data.' };
     }
 }

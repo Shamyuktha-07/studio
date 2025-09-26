@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { Target, Waves, Thermometer, Locate } from 'lucide-react';
+import { Target, Waves, Thermometer, Locate, Dog } from 'lucide-react';
 
 export type SensorReading = {
   id: string;
@@ -20,6 +20,7 @@ export type ConfirmedTarget = {
   y: number; // percentage
   depth: number;
   confidence: number;
+  type: 'human' | 'animal';
 };
 
 type MainMapProps = {
@@ -40,6 +41,11 @@ const sensorColors = {
   gpr: 'bg-cyan-500', // Common for scientific visualization
   motion: 'bg-purple-500', // Differentiates from others
 };
+
+const targetIcons = {
+  human: <Target className="h-8 w-8 text-accent drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)] animate-pulse" />,
+  animal: <Dog className="h-8 w-8 text-yellow-400 drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)] animate-pulse" />,
+}
 
 export function MainMap({ sensorReadings, confirmedTargets, onMapClick, activeSensorToAdd }: MainMapProps) {
   const mapImage = PlaceHolderImages.find((img) => img.id === 'map-background');
@@ -102,11 +108,14 @@ export function MainMap({ sensorReadings, confirmedTargets, onMapClick, activeSe
                   className="absolute -translate-x-1/2 -translate-y-1/2"
                   style={{ left: `${target.x}%`, top: `${target.y}%` }}
                 >
-                  <Target className="h-8 w-8 text-accent drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)] animate-pulse" />
+                  {targetIcons[target.type]}
                 </div>
               </TooltipTrigger>
-              <TooltipContent className="bg-accent text-accent-foreground border-accent">
-                <p className="font-bold">CONFIRMED TARGET</p>
+              <TooltipContent className={cn(
+                "border-accent",
+                target.type === 'human' ? "bg-accent text-accent-foreground" : "bg-yellow-400 text-black"
+                )}>
+                <p className="font-bold uppercase">CONFIRMED {target.type} TARGET</p>
                 <p>Est. Depth: {target.depth.toFixed(2)}m</p>
                 <p>Confidence: {(target.confidence * 100).toFixed(0)}%</p>
               </TooltipContent>
