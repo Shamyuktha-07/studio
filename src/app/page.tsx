@@ -84,6 +84,12 @@ export default function DashboardPage() {
     ];
     setSensorReadings(simulatedReadings);
   };
+  
+  // Run simulation on initial load
+  useEffect(() => {
+    handleStartScanning();
+  }, []);
+
 
   // Effect to run analysis when sensor readings are updated by scanning
   useEffect(() => {
