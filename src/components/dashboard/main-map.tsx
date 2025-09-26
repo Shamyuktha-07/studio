@@ -5,7 +5,8 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { Target, Waves, Thermometer, Locate, Dog } from 'lucide-react';
+import { Target, Waves, Thermometer, Locate, Dog, HeartPulse, Gauge } from 'lucide-react';
+import type { AnalyzeSensorDataOutput } from '@/ai/schemas/confirm-human-presence-schemas';
 
 export type SensorReading = {
   id: string;
@@ -21,6 +22,9 @@ export type ConfirmedTarget = {
   depth: number;
   confidence: number;
   type: 'human' | 'animal';
+  temperature?: number;
+  heartRate?: number;
+  safetyStatus?: AnalyzeSensorDataOutput['safetyStatus'];
 };
 
 type MainMapProps = {
@@ -46,6 +50,13 @@ const targetIcons = {
   human: <Target className="h-8 w-8 text-accent drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)] animate-pulse" />,
   animal: <Dog className="h-8 w-8 text-yellow-400 drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)] animate-pulse" />,
 }
+
+const statusColors = {
+  stable: 'text-success',
+  unstable: 'text-yellow-400',
+  critical: 'text-destructive',
+  unknown: 'text-muted-foreground',
+};
 
 export function MainMap({ sensorReadings, confirmedTargets, onMapClick, activeSensorToAdd }: MainMapProps) {
   const mapImage = PlaceHolderImages.find((img) => img.id === 'map-background');
@@ -112,12 +123,18 @@ export function MainMap({ sensorReadings, confirmedTargets, onMapClick, activeSe
                 </div>
               </TooltipTrigger>
               <TooltipContent className={cn(
-                "border-accent",
+                "border-accent text-sm",
                 target.type === 'human' ? "bg-accent text-accent-foreground" : "bg-yellow-400 text-black"
                 )}>
                 <p className="font-bold uppercase">CONFIRMED {target.type} TARGET</p>
                 <p>Est. Depth: {target.depth.toFixed(2)}m</p>
                 <p>Confidence: {(target.confidence * 100).toFixed(0)}%</p>
+                <div className="border-t my-1 border-white/20"></div>
+                {target.safetyStatus && <p className={cn(target.type === 'human' ? '' : statusColors[target.safetyStatus])}>Status: <span className="font-bold capitalize">{target.safetyStatus}</span></p>}
+                <div className="flex gap-2 items-center">
+                  {target.temperature && <p className="flex items-center gap-1"><Thermometer className="h-4 w-4" />{target.temperature.toFixed(1)}°C</p>}
+                  {target.heartRate && <p className="flex items-center gap-1"><HeartPulse className="h-4 w-4" />{target.heartRate.toFixed(0)} bpm</p>}
+                </div>
               </TooltipContent>
             </Tooltip>
           </React.Fragment>

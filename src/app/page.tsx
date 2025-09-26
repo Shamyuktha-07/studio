@@ -59,6 +59,9 @@ export default function DashboardPage() {
         depth: result.estimatedDepth,
         confidence: result.confidenceScore,
         type: result.presenceType,
+        temperature: result.temperature,
+        heartRate: result.heartRate,
+        safetyStatus: result.safetyStatus,
       };
       setConfirmedTargets(prev => [...prev, newTarget]);
       handleClearSensorData();

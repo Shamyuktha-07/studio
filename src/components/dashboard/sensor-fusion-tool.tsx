@@ -2,13 +2,14 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Cpu, Trash2, Wand2, Thermometer, Waves, Locate, User, Dog } from 'lucide-react';
+import { Cpu, Trash2, Wand2, Thermometer, Waves, Locate, User, Dog, HeartPulse, ShieldCheck } from 'lucide-react';
 import { runSensorAnalysis } from '@/app/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '../ui/skeleton';
 import { Slider } from '../ui/slider';
 import { Label } from '../ui/label';
 import type { AnalyzeSensorDataOutput } from '@/ai/schemas/confirm-human-presence-schemas';
+import { cn } from '@/lib/utils';
 
 export type SensorType = 'thermal' | 'gpr' | 'motion';
 type SensorData = {
@@ -23,6 +24,13 @@ type SensorFusionToolProps = {
     onAnalysisComplete: (result: any) => void;
     sensorData: SensorData;
     clearSensorData: () => void;
+};
+
+const statusColors = {
+    stable: 'text-success',
+    unstable: 'text-yellow-500',
+    critical: 'text-destructive',
+    unknown: 'text-muted-foreground',
 };
 
 export function SensorFusionTool({ activeSensor, setActiveSensor, onAnalysisComplete, sensorData, clearSensorData }: SensorFusionToolProps) {
@@ -98,6 +106,7 @@ export function SensorFusionTool({ activeSensor, setActiveSensor, onAnalysisComp
                     <div className="space-y-2 mt-2">
                         <Skeleton className="h-4 w-3/4" />
                         <Skeleton className="h-4 w-1/2" />
+                        <Skeleton className="h-4 w-2/3" />
                     </div>
                 )}
                 {error && <Alert variant="destructive" className="mt-2"><AlertDescription>{error}</AlertDescription></Alert>}
@@ -110,10 +119,19 @@ export function SensorFusionTool({ activeSensor, setActiveSensor, onAnalysisComp
                                 : "No Presence Detected"
                             }
                         </AlertTitle>
-                        <AlertDescription className="text-xs space-y-1">
-                            {isPresent && <p>Type: <span className="font-bold capitalize">{result.presenceType}</span></p>}
-                            <p>Confidence: <span className="font-bold">{(result.confidenceScore * 100).toFixed(0)}%</span></p>
-                            {result.estimatedDepth !== undefined && <p>Est. Depth: <span className="font-bold">{result.estimatedDepth.toFixed(2)}m</span></p>}
+                        <AlertDescription className="text-xs space-y-2">
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                                {isPresent && <p>Type: <span className="font-bold capitalize">{result.presenceType}</span></p>}
+                                <p>Confidence: <span className="font-bold">{(result.confidenceScore * 100).toFixed(0)}%</span></p>
+                                {result.estimatedDepth !== undefined && <p>Depth: <span className="font-bold">{result.estimatedDepth.toFixed(2)}m</span></p>}
+                                {result.safetyStatus && <p>Status: <span className={cn("font-bold capitalize", statusColors[result.safetyStatus])}>{result.safetyStatus}</span></p>}
+                            </div>
+                            
+                            {isPresent && (result.temperature || result.heartRate) && <div className="border-t pt-2 mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                                {result.temperature && <p className="flex items-center gap-1"><Thermometer className="h-4 w-4" /> Temp: <span className="font-bold">{result.temperature.toFixed(1)}°C</span></p>}
+                                {result.heartRate && <p className="flex items-center gap-1"><HeartPulse className="h-4 w-4" /> HR: <span className="font-bold">{result.heartRate.toFixed(0)} bpm</span></p>}
+                            </div>}
+
                             <p className="pt-2 text-muted-foreground italic">&quot;{result.reasoning}&quot;</p>
                         </AlertDescription>
                     </Alert>
