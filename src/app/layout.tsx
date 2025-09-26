@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Inter } from 'next/font/google';
 
 export const metadata: Metadata = {
-  title: 'Landslide Locator',
-  description: 'Multi-Sensor Fusion Control for Trapped Human Localization (Landslide SAR)',
+  title: 'New Firebase App',
+  description: 'Built with Firebase Studio',
 };
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
