@@ -1,6 +1,6 @@
 'use client';
 
-import { Cpu, User, Dog, HeartPulse, AirVent, Thermometer } from 'lucide-react';
+import { Cpu, User, Dog, HeartPulse, AirVent, Thermometer, MapPin } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '../ui/skeleton';
 import type { AnalyzeSensorDataOutput } from '@/ai/schemas/confirm-human-presence-schemas';
@@ -69,6 +69,13 @@ export function SensorFusionTool({
                                 {result.estimatedDepth !== undefined && <p>Depth: <span className="font-bold">{result.estimatedDepth.toFixed(2)}m</span></p>}
                                 {result.safetyStatus && <p>Status: <span className={cn("font-bold capitalize", statusColors[result.safetyStatus])}>{result.safetyStatus}</span></p>}
                             </div>
+
+                            {result.surfaceCoordinates && (
+                                <div className="border-t pt-2 mt-2">
+                                    <h4 className="font-bold flex items-center gap-1 mb-1"><MapPin className="h-4 w-4" /> Excavation Point</h4>
+                                    <p>Coordinates: <span className="font-mono">X: {result.surfaceCoordinates.x}, Y: {result.surfaceCoordinates.y}</span></p>
+                                </div>
+                            )}
                             
                             {isPresent && (result.temperature || result.heartRate || result.oxygenLevel) && <div className="border-t pt-2 mt-2 flex flex-wrap gap-x-4 gap-y-1">
                                 {result.temperature && <p className="flex items-center gap-1"><Thermometer className="h-4 w-4" /> Temp: <span className="font-bold">{result.temperature.toFixed(1)}°C</span></p>}
