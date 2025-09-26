@@ -1,14 +1,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarInset } from '@/components/ui/sidebar';
+import Link from 'next/link';
+import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarInset, SidebarMenuItem, SidebarMenu } from '@/components/ui/sidebar';
 import { Header } from '@/components/layout/header';
 import { MainMap, SensorReading, ConfirmedTarget, DronePosition } from '@/components/dashboard/main-map';
 import { ControlPanel } from '@/components/dashboard/control-panel';
 import { SensorFusionTool } from '@/components/dashboard/sensor-fusion-tool';
 import { NavigationControls } from '@/components/dashboard/navigation-controls';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Rocket } from 'lucide-react';
+import { Rocket, Monitor } from 'lucide-react';
 import type { AnalyzeSensorDataOutput } from '@/ai/schemas/confirm-human-presence-schemas';
 import { useIdGenerator } from '@/hooks/use-unique-id';
 import { runSensorAnalysis } from './actions';
@@ -133,6 +134,15 @@ export default function DashboardPage() {
           </div>
         </SidebarHeader>
         <SidebarContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <Link href="/monitoring" className="flex items-center gap-2 p-2 mx-2 rounded-md hover:bg-sidebar-accent">
+                  <Monitor className="h-5 w-5" />
+                  <span>Vital Monitoring</span>
+              </Link>
+            </SidebarMenuItem>
+          </SidebarMenu>
+
           <Accordion type="multiple" defaultValue={['controls', 'navigation', 'confirmation']} className="w-full">
             <AccordionItem value="controls" className="border-b-0">
               <AccordionTrigger className="px-4 py-3 hover:no-underline text-base font-medium">Controls & Status</AccordionTrigger>
