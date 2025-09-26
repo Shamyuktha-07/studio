@@ -5,7 +5,7 @@ import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarInset }
 import { Header } from '@/components/layout/header';
 import { MainMap, SensorReading, ConfirmedTarget } from '@/components/dashboard/main-map';
 import { ControlPanel } from '@/components/dashboard/control-panel';
-import { SensorFusionTool, SensorType } from '@/components/dashboard/sensor-fusion-tool';
+import { SensorFusionTool } from '@/components/dashboard/sensor-fusion-tool';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Rocket } from 'lucide-react';
 import type { AnalyzeSensorDataOutput } from '@/ai/schemas/confirm-human-presence-schemas';
@@ -21,7 +21,6 @@ type SensorData = {
 export default function DashboardPage() {
   const [sensorReadings, setSensorReadings] = useState<SensorReading[]>([]);
   const [confirmedTargets, setConfirmedTargets] = useState<ConfirmedTarget[]>([]);
-  const [activeSensorToAdd, setActiveSensorToAdd] = useState<SensorType | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const [isLidarScanning, setIsLidarScanning] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<AnalyzeSensorDataOutput | null>(null);
@@ -40,16 +39,6 @@ export default function DashboardPage() {
     if (motion) data.motionDetection = { x: motion.x, y: motion.y, strength: 0.9 };
     
     return data;
-  };
-
-  const handleMapClick = (x: number, y: number) => {
-    if (!activeSensorToAdd) return;
-
-    setSensorReadings(prev => {
-      const filtered = prev.filter(r => r.type !== activeSensorToAdd);
-      return [...filtered, { id: generateId(), type: activeSensorToAdd, x, y }];
-    });
-    setActiveSensorToAdd(null);
   };
 
   const handleClearSensorData = () => {
@@ -75,7 +64,6 @@ export default function DashboardPage() {
         safetyStatus: result.safetyStatus,
       };
       setConfirmedTargets(prev => [...prev, newTarget]);
-      handleClearSensorData();
     }
   };
   
@@ -99,9 +87,11 @@ export default function DashboardPage() {
 
   // Effect to run analysis when sensor readings are updated by scanning
   useEffect(() => {
-    if (isScanning && sensorReadings.length === 3) {
+    if (isScanning && sensorReadings.length > 0) {
       const analyze = async () => {
         const sensorData = getSensorDataForAI();
+        if (Object.keys(sensorData).length === 0) return;
+
         const response = await runSensorAnalysis({ ...sensorData, dielectricPermittivity: 5 });
         
         if (response.success) {
@@ -111,6 +101,8 @@ export default function DashboardPage() {
           setIsLidarScanning(false);
         }
         setIsScanning(false);
+        // Clear sensor readings after analysis is done
+        setTimeout(() => setSensorReadings([]), 3000);
       };
       // Add a delay to let the user see the lidar scan
       const timer = setTimeout(analyze, 2000);
@@ -136,22 +128,17 @@ export default function DashboardPage() {
                 <ControlPanel 
                   isTargetAcquired={confirmedTargets.length > 0}
                   onStartScanning={handleStartScanning}
-                  isScanning={isScanning}
+                  isScanning={isScanning || isLidarScanning}
                 />
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="confirmation" className="border-b-0">
-              <AccordionTrigger className="px-4 py-3 hover:no-underline text-base font-medium">Signature Confirmation</AccordionTrigger>
+              <AccordionTrigger className="px-4 py-3 hover:no-underline text-base font-medium">Analysis Report</AccordionTrigger>
               <AccordionContent>
                 <SensorFusionTool 
-                  activeSensor={activeSensorToAdd}
-                  setActiveSensor={setActiveSensorToAdd}
-                  onAnalysisComplete={handleAnalysisComplete}
-                  sensorData={getSensorDataForAI()}
-                  clearSensorData={handleClearSensorData}
                   analysisResult={analysisResult}
                   analysisError={analysisError}
-                  isAnalyzing={isScanning}
+                  isAnalyzing={isScanning || isLidarScanning}
                 />
               </AccordionContent>
             </AccordionItem>
@@ -164,8 +151,6 @@ export default function DashboardPage() {
           <MainMap
             sensorReadings={sensorReadings}
             confirmedTargets={confirmedTargets}
-            onMapClick={handleMapClick}
-            activeSensorToAdd={activeSensorToAdd}
             isLidarScanning={isLidarScanning}
           />
         </main>

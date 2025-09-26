@@ -31,8 +31,6 @@ export type ConfirmedTarget = {
 type MainMapProps = {
   sensorReadings: SensorReading[];
   confirmedTargets: ConfirmedTarget[];
-  onMapClick: (x: number, y: number) => void;
-  activeSensorToAdd: 'thermal' | 'gpr' | 'motion' | null;
   isLidarScanning: boolean;
 };
 
@@ -49,7 +47,7 @@ const sensorColors = {
 };
 
 const targetIcons = {
-  human: <Target className="h-8 w-8 text-accent drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)] animate-pulse" />,
+  human: <Target className="h-8 w-8 text-destructive drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)] animate-pulse" />,
   animal: <Dog className="h-8 w-8 text-yellow-400 drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)] animate-pulse" />,
 }
 
@@ -60,23 +58,13 @@ const statusColors = {
   unknown: 'text-muted-foreground',
 };
 
-export function MainMap({ sensorReadings, confirmedTargets, onMapClick, activeSensorToAdd, isLidarScanning }: MainMapProps) {
+export function MainMap({ sensorReadings, confirmedTargets, isLidarScanning }: MainMapProps) {
   const mapImage = PlaceHolderImages.find((img) => img.id === 'map-background');
-
-  const handleMapClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!activeSensorToAdd) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    onMapClick(x, y);
-  };
 
   return (
     <TooltipProvider>
       <div 
         className="relative h-full w-full overflow-hidden rounded-lg shadow-inner border bg-muted"
-        onClick={handleMapClick}
-        style={{ cursor: activeSensorToAdd ? 'crosshair' : 'default' }}
       >
         {mapImage && (
           <Image
@@ -131,8 +119,8 @@ export function MainMap({ sensorReadings, confirmedTargets, onMapClick, activeSe
                 </div>
               </TooltipTrigger>
               <TooltipContent className={cn(
-                "border-accent text-sm",
-                target.type === 'human' ? "bg-accent text-accent-foreground" : "bg-yellow-400 text-black"
+                "border-destructive text-sm",
+                target.type === 'human' ? "bg-destructive text-destructive-foreground" : "bg-yellow-400 text-black"
                 )}>
                 <p className="font-bold uppercase">CONFIRMED {target.type} TARGET</p>
                 <p>Est. Depth: {target.depth.toFixed(2)}m</p>

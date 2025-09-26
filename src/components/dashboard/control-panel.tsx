@@ -27,7 +27,7 @@ export function ControlPanel({ isTargetAcquired, onStartScanning, isScanning }: 
           disabled={isScanning}
         >
           <Search className="mr-2 h-4 w-4" />
-          {isScanning ? 'Scanning...' : 'Start Scanning'}
+          {isScanning ? 'Scanning...' : 'Start Automatic Scan'}
         </Button>
         <div className="flex items-center justify-between">
           <Label htmlFor="gpr-mode" className="flex flex-col gap-1">
