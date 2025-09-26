@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/chart';
 import { Line, LineChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { Zap } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const VITAL_RANGES = {
   heartRate: {
@@ -73,11 +74,19 @@ export default function HomePage() {
   const [isMonitoring, setIsMonitoring] = useState(false);
   const [vitals, setVitals] = useState<Vitals>({ heartRate: 88, spo2: 98, temperature: 36.8 });
   const [hrHistory, setHrHistory] = useState<{ time: number; hr: number }[]>([]);
+  
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isMonitoring) {
-      setHrHistory([{ time: Date.now(), hr: vitals.heartRate}]);
+      const initialHeartRate = 88 + Math.floor(Math.random() * 10) - 5;
+      setVitals({
+        heartRate: initialHeartRate,
+        spo2: 98 + (Math.random() > 0.5 ? 1 : -1),
+        temperature: 36.5 + (Math.random() * 1 - 0.5)
+      });
+      setHrHistory([{ time: Date.now(), hr: initialHeartRate}]);
       interval = setInterval(() => {
         setVitals(prevVitals => {
           const newHeartRate = prevVitals.heartRate + Math.floor(Math.random() * 7) - 3;
@@ -93,7 +102,8 @@ export default function HomePage() {
         
         setHrHistory(prevHistory => {
             const now = Date.now();
-            const newPoint = { time: now, hr: vitals.heartRate };
+            const lastHr = vitals.heartRate;
+            const newPoint = { time: now, hr: lastHr };
             const sixtySecondsAgo = now - 60000;
             const updatedHistory = [...prevHistory, newPoint].filter(p => p.time >= sixtySecondsAgo);
             return updatedHistory;
@@ -132,7 +142,7 @@ export default function HomePage() {
   return (
     <main className="flex min-h-screen flex-col bg-gray-100 dark:bg-gray-900">
       <header className="flex items-center justify-between p-4 bg-white dark:bg-gray-800 shadow-md">
-        <h1 className="text-xl font-bold text-gray-800 dark:text-white">Drone Ground Control Station</h1>
+        <h1 className="text-xl font-bold text-gray-800 dark:text-white">Tracker</h1>
         <Zap className="text-primary" />
       </header>
       <div className="flex-1 p-4 grid grid-cols-1 lg:grid-cols-3 gap-4">

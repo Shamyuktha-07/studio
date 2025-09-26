@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Inter } from 'next/font/google';
 
 export const metadata: Metadata = {
-  title: 'New Firebase App',
+  title: 'Tracker',
   description: 'Built with Firebase Studio',
 };
 
