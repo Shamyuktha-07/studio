@@ -96,7 +96,11 @@ export default function DashboardPage() {
     if (isScanning && sensorReadings.length > 0) {
       const analyze = async () => {
         const sensorData = getSensorDataForAI();
-        if (Object.keys(sensorData).length === 0) return;
+        if (Object.keys(sensorData).length === 0) {
+          setIsScanning(false);
+          setIsLidarScanning(false);
+          return;
+        }
 
         const response = await runSensorAnalysis({ ...sensorData, dielectricPermittivity: 5 });
         
@@ -114,7 +118,7 @@ export default function DashboardPage() {
       const timer = setTimeout(analyze, 2000);
       return () => clearTimeout(timer);
     }
-  }, [sensorReadings, isScanning]);
+  }, [isScanning, sensorReadings]);
 
 
   return (
